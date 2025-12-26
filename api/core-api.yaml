@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
-  title: SaveIt API
-  description: Income and expense management application
+  title: SaveIt Core API
+  description: Core microservice for income and expense management
   version: 1.0.0
 
 servers:
@@ -12,12 +12,12 @@ paths:
     get:
       summary: List transactions
       parameters:
-        - name: start_date
+        - name: startDate
           in: query
           schema:
             type: string
             format: date
-        - name: end_date
+        - name: endDate
           in: query
           schema:
             type: string
@@ -224,7 +224,7 @@ components:
         date:
           type: string
           format: date
-        budget_item_id:
+        budgetItemId:
           type: string
           format: uuid
           nullable: true
@@ -238,6 +238,9 @@ components:
     CreateTransactionRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         name:
           type: string
         amount:
@@ -249,11 +252,12 @@ components:
         date:
           type: string
           format: date
-        budget_item_id:
+        budgetItemId:
           type: string
           format: uuid
           nullable: true
       required:
+        - id
         - name
         - amount
         - type
@@ -267,13 +271,13 @@ components:
           format: uuid
         name:
           type: string
-        creation_date:
+        creationDate:
           type: string
           format: date-time
       required:
         - id
         - name
-        - creation_date
+        - creationDate
 
     BudgetModelWithItems:
       allOf:
@@ -304,20 +308,28 @@ components:
     CreateBudgetModelRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         name:
           type: string
       required:
+        - id
         - name
 
     CreateBudgetModelItemRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         name:
           type: string
         amount:
           type: number
           format: double
       required:
+        - id
         - name
         - amount
 
@@ -367,6 +379,9 @@ components:
     CreateBudgetRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         month:
           type: integer
           minimum: 1
@@ -374,17 +389,22 @@ components:
         year:
           type: integer
       required:
+        - id
         - month
         - year
 
     CreateBudgetItemRequest:
       type: object
       properties:
+        id:
+          type: string
+          format: uuid
         name:
           type: string
         amount:
           type: number
           format: double
       required:
+        - id
         - name
         - amount
