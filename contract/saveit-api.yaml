@@ -1,0 +1,390 @@
+openapi: 3.0.3
+info:
+  title: SaveIt API
+  description: Income and expense management application
+  version: 1.0.0
+
+servers:
+  - url: https://api.saveit.com/v1
+
+paths:
+  /transactions:
+    get:
+      summary: List transactions
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+    post:
+      summary: Create transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransactionRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+
+  /transactions/{id}:
+    get:
+      summary: Get transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+
+  /budget-models:
+    get:
+      summary: List budget models
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BudgetModel'
+    post:
+      summary: Create budget model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBudgetModelRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetModel'
+
+  /budget-models/{id}:
+    get:
+      summary: Get budget model with items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetModelWithItems'
+
+  /budget-models/{budgetModelId}/items:
+    post:
+      summary: Create budget model item
+      parameters:
+        - name: budgetModelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBudgetModelItemRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetModelItem'
+
+  /budgets:
+    get:
+      summary: List budgets
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Budget'
+    post:
+      summary: Create budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBudgetRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Budget'
+
+  /budgets/{id}:
+    get:
+      summary: Get budget with items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetWithItems'
+
+  /budgets/{budgetId}/items:
+    post:
+      summary: Create budget item
+      parameters:
+        - name: budgetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBudgetItemRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BudgetItem'
+
+components:
+  schemas:
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+        type:
+          type: string
+          enum: [income, outcome]
+        date:
+          type: string
+          format: date
+        budget_item_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+        - id
+        - name
+        - amount
+        - type
+        - date
+
+    CreateTransactionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+        type:
+          type: string
+          enum: [income, outcome]
+        date:
+          type: string
+          format: date
+        budget_item_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+        - name
+        - amount
+        - type
+        - date
+
+    BudgetModel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        creation_date:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - creation_date
+
+    BudgetModelWithItems:
+      allOf:
+        - $ref: '#/components/schemas/BudgetModel'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/BudgetModelItem'
+
+    BudgetModelItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+      required:
+        - id
+        - name
+        - amount
+
+    CreateBudgetModelRequest:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+
+    CreateBudgetModelItemRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+      required:
+        - name
+        - amount
+
+    Budget:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+      required:
+        - id
+        - month
+        - year
+
+    BudgetWithItems:
+      allOf:
+        - $ref: '#/components/schemas/Budget'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/BudgetItem'
+
+    BudgetItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+      required:
+        - id
+        - name
+        - amount
+
+    CreateBudgetRequest:
+      type: object
+      properties:
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+      required:
+        - month
+        - year
+
+    CreateBudgetItemRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+          format: double
+      required:
+        - name
+        - amount
